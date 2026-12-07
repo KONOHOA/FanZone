@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Fixtures, live scores, predictions, news and league tables in one place.">
+  <meta name="theme-color" content="#0b1220">
+  <title>PitchSide | Fixtures, Live Scores, Predictions and Tables</title>
+  
+</head>
+
+<body data-theme="dark">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============ HEADER / NAVIGATION ============ -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="PitchSide home">
+        <img class="brand-logo" src="assets/images/logo.svg" alt="" width="32" height="32">
+        <span class="brand-name">PitchSide</span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Primary">
+        <ul class="nav-list">
+          <li><a href="#live" class="nav-link">Live</a></li>
+          <li><a href="#fixtures" class="nav-link">Fixtures</a></li>
+          <li><a href="#predictions" class="nav-link">Predictions</a></li>
+          <li><a href="#news" class="nav-link">News</a></li>
+          <li><a href="#standings" class="nav-link">Tables</a></li>
+          <li><a href="#stats" class="nav-link">Stats</a></li>
+          <li><a href="#teams" class="nav-link">Teams</a></li>
+          <li><a href="#competitions" class="nav-link">Competitions</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="search-toggle" type="button" aria-label="Open search" aria-expanded="false" aria-controls="search-panel">
+          <span class="icon icon-search" aria-hidden="true"></span>
+        </button>
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">
+          <span class="icon icon-menu" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search panel -->
+    <div class="search-panel" id="search-panel" hidden>
+      <div class="container">
+        <form class="search-form" id="search-form" role="search" autocomplete="off">
+          <label class="visually-hidden" for="search-input">Search teams, players and competitions</label>
+          <input id="search-input" name="q" type="search" placeholder="Search teams, players or competitions" minlength="2">
+          <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+        <div class="search-results" id="search-results" aria-live="polite">
+          <div class="state state-empty" data-state="empty" hidden>
+            <p class="state-title">No results</p>
+            <p class="state-text">Try a different spelling or a shorter name.</p>
+          </div>
+          <div class="state state-loading" data-state="loading" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <p class="state-text">Searching…</p>
+          </div>
+          <div class="state state-error" data-state="error" hidden>
+            <p class="state-title">Search failed</p>
+            <p class="state-text">Check your connection and try again.</p>
+          </div>
+          <ul class="search-list" data-content></ul>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" aria-labelledby="hero-title">
+      <picture class="hero-media">
+        <source media="(min-width: 768px)" srcset="assets/images/hero-stadium-wide.jpg">
+        <img src="assets/images/hero-stadium.jpg" alt="Floodlit football stadium on match night" loading="eager">
+      </picture>
+      <div class="container hero-inner">
+        <h1 id="hero-title" class="hero-title">Every match. Every table. One place.</h1>
+        <p class="hero-text">Follow live scores, upcoming fixtures, predictions and standings across the top leagues.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#live">See live matches</a>
+          <a class="btn btn-ghost" href="#fixtures">Browse fixtures</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LIVE MATCHES ============ -->
+    <section class="section" id="live" aria-labelledby="live-title">
+      <div class="container">
+        <header class="section-head">
+          <h2 id="live-title" class="section-title">Live matches</h2>
+          <p class="section-meta">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="live-updated">Updating automatically</span>
+          </p>
+        </header>
+
+        <div class="state state-loading" data-state="loading">
+          <span class="spinner" aria-hidden="true"></span>
+          <p class="state-text">Loading live matches…</p>
+        </div>
+        <div class="state state-error" data-state="error" hidden>
+          <p class="state-title">Live scores unavailable</p>
+          <p class="state-text">We could not reach the data provider.</p>
+          <button class="btn btn-ghost" type="button" data-retry="live">Try again</button>
+        </div>
+        <div class="state state-empty" data-state="empty" hidden>
+          <p class="state-title">No matches are live right now</p>
+          <p class="state-text">Check upcoming fixtures to see what is next.</p>
+          <a class="btn btn-ghost" href="#fixtures">View fixtures</a>
+        </div>
+
+        <div class="live-grid" id="live-list" data-content aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ============ FIXTURES ============ -->
+    <section class="section section-alt" id="fixtures" aria-labelledby="fixtures-title">
+      <div class="container">
+        <header class="section-head">
+          <h2 id="fixtures-title" class="section-title">Fixtures</h2>
+        </header>
+
+        <!-- Date strip -->
+        <div class="date-strip" id="date-strip" role="tablist" aria-label="Choose a date">
+          <button class="icon-btn" type="button" data-date-nav="prev" aria-label="Previous days">
+            <span class="icon icon-chevron-left" aria-hidden="true"></span>
+          </button>
+          <div class="date-strip-list" data-content></div>
+          <button class="icon-btn" type="button" data-date-nav="next" aria-label="Next days">
+            <span class="icon icon-chevron-right" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <!-- Competition filter -->
+        <div class="filter-bar">
+          <label class="visually-hidden" for="fixtures-competition">Filter by competition</label>
+          <select id="fixtures-competition" class="select" data-filter="competition">
+            <option value="all">All competitions</option>
+            <!-- Options filled by JS from the API -->
+          </select>
+          <div class="chip-group" id="fixtures-chips" role="group" aria-label="Quick competition filters"></div>
+        </div>
+
+        <div class="state state-loading" data-state="loading">
+          <span class="spinner" aria-hidden="true"></span>
+          <p class="state-text">Loading fixtures…</p>
+        </div>
+        <div class="state state-error" data-state="error" hidden>
+          <p class="state-title">Fixtures unavailable</p>
+          <p class="state-text">We could not load fixtures for this date.</p>
+          <button class="btn btn-ghost" type="button" data-retry="fixtures">Try again</button>
+        </div>
+        <div class="state state-empty" data-state="empty" hidden>
+          <p class="state-title">No fixtures on this date</p>
+          <p class="state-text">Pick another date or clear the competition filter.</p>
+          <button class="btn btn-ghost" type="button" data-reset-filters="fixtures">Clear filters</button>
+        </div>
+
+        <!-- Grouped by competition -->
+        <div class="fixtures-list" id="fixtures-list" data-content></div>
+      </div>
+    </section>
+
+    <!-- ============ PREDICTIONS ============ -->
+    <section class="section" id="predictions" aria-labelledby="predictions-title">
+      <div class="container">
+        <header class="section-head">
+          <h2 id="predictions-title" class="section-title">Match predictions</h2>
+        </header>
+        <p class="disclaimer" role="note">
+          Predictions are statistical estimates, not guaranteed results. They are for information only.
+        </p>
+
+        <div class="state state-loading" data-state="loading">
+          <span class="spinner" aria-hidden="true"></span>
+          <p class="state-text">Loading predictions…</p>
+        </div>
+        <div class="state state-error" data-state="error" hidden>
+          <p class="state-title">Predictions unavailable</p>
+          <p class="state-text">We could not load match analysis.</p>
+          <button class="btn btn-ghost" type="button" data-retry="predictions">Try again</button>
+        </div>
+        <div class="state state-empty" data-state="empty" hidden>
+          <p class="state-title">No predictions available</p>
+          <p class="state-text">Predictions appear closer to kickoff.</p>
+        </div>
+
+        <div class="prediction-grid" id="predictions-list" data-content></div>
+      </div>
+    </section>
+
+    <!-- ============ NEWS ============ -->
+    <section class="section section-alt" id="news" aria-labelledby="news-title">
+      <div class="container">
+        <header class="section-head">
+          <h2 id="news-title" class="section-title">Football news</h2>
+        </header>
+
+        <div class="chip-group" id="news-categories" role="group" aria-label="News categories">
+          <button class="chip is-active" type="button" data-category="all" aria-pressed="true">Latest</button>
+          <button class="chip" type="button" data-category="transfers" aria-pressed="false">Transfers</button>
+          <button class="chip" type="button" data-category="injuries" aria-pressed="false">Injuries</button>
+          <button class="chip" type="button" data-category="managers" aria-pressed="false">Managers</button>
+          <button class="chip" type="button" data-category="reports" aria-pressed="false">Match reports</button>
+        </div>
+
+        <div class="state state-loading" data-state="loading">
+          <span class="spinner" aria-hidden="true"></span>
+          <p class="state-text">Loading news…</p>
+        </div>
+        <div class="state state-error" data-state="error" hidden>
+          <p class="state-title">News unavailable</p>
+          <p class="state-text">We could not load the latest stories.</p>
+          <button class="btn btn-ghost" type="button" data-retry="news">Try again</button>
+        </div>
+        <div class="state state-empty" data-state="empty" hidden>
+          <p class="state-title">No stories in this category</p>
+          <p class="state-text">Try another category.</p>
+        </div>
+
+        <div class="news-grid" id="news-list" data-content></div>
+        <div class="load-more">
+          <button class="btn btn-ghost" type="button" id="news-more" hidden>Load more stories</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ LEAGUE TABLES ============ -->
+    <section class="section" id="standings" aria-labelledby="standings-title">
+      <div class="container">
+        <header class="section-head">
+          <h2 id="standings-title" class="section-title">League tables</h2>
+        </header>
+
+        <div class="tabs" id="standings-tabs" role="tablist" aria-label="Choose a competition">
+          <button class="tab is-active" type="button" role="tab" aria-selected="true" data-competition="PL">Premier League</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-competition="PD">La Liga</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-competition="SA">Serie A</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-competition="BL1">Bundesliga</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-competition="FL1">Ligue 1</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-competition="CL">Champions League</button>
+          <!-- Add more competitions here -->
+        </div>
+
+        <div class="state state-loading" data-state="loading">
+          <span class="spinner" aria-hidden="true"></span>
+          <p class="state-text">Loading table…</p>
+        </div>
+        <div class="state state-error" data-state="error" hidden>
+          <p class="state-title">Table unavailable</p>
+          <p class="state-text">We could not load standings for this competition.</p>
+          <button class="btn btn-ghost" type="button" data-retry="standings">Try again</button>
+        </div>
+        <div class="state state-empty" data-state="empty" hidden>
+          <p class="state-title">No standings yet</p>
+          <p class="state-text">This competition has no table to show.</p>
+        </div>
+
+        <div class="table-wrap" role="region" aria-label="League table" tabindex="0">
+          <table class="standings-table" id="standings-table">
+            <caption class="visually-hidden">League standings</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="col-pos"><abbr title="Position">#</abbr></th>
+                <th scope="col" class="col-club">Club</th>
+                <th scope="col"><abbr title="Played">P</abbr></th>
+                <th scope="col"><abbr title="Won">W</abbr></th>
+                <th scope="col"><abbr title="Drawn">D</abbr></th>
+                <th scope="col"><abbr title="Lost">L</abbr></th>
+                <th scope="col"><abbr title="Goals for">GF</abbr></th>
+                <th scope="col"><abbr title="Goals against">GA</abbr></th>
+                <th scope="col"><abbr title="Goal difference">GD</abbr></th>
+                <th scope="col" class="col-pts"><abbr title="Points">Pts</abbr></th>
+                <th scope="col" class="col-form">Form</th>
+              </tr>
+            </thead>
+            <tbody data-content></tbody>
+          </table>
+        </div>
+        <p class="table-note" id="standings-legend"></p>
+      </div>
+    </section>
+
+    <!-- ============ TOP SCORERS / ASSISTS ============ -->
+    <section class="section section-alt" id="stats" aria-labelledby="stats-title">
+      <div class="container">
+        <header class="section-head">
+          <h2 id="stats-title" class="section-title">Player stats</h2>
+          <label class="visually-hidden" for="stats-competition">Competition</label>
+          <select id="stats-competition" class="select" data-filter="stats-competition"></select>
+        </header>
+
+        <div class="two-col">
+          <article class="panel" aria-labelledby="scorers-title">
+            <h3 id="scorers-title" class="panel-title">Top scorers</h3>
+            <div class="state state-loading" data-state="loading">
+              <span class="spinner" aria-hidden="true"></span>
+              <p class="state-text">Loading…</p>
+            </div>
+            <div class="state state-error" data-state="error" hidden>
+              <p class="state-text">Could not load top scorers.</p>
+              <button class="btn btn-ghost" type="button" data-retry="scorers">Try again</button>
+            </div>
+            <div class="state state-empty" data-state="empty" hidden>
+              <p class="state-text">No scorer data for this competition.</p>
+            </div>
+            <ol class="leader-list" id="scorers-list" data-content></ol>
+          </article>
+
+          <article class="panel" aria-labelledby="assists-title">
+            <h3 id="assists-title" class="panel-title">Top assists</h3>
+            <div class="state state-loading" data-state="loading">
+              <span class="spinner" aria-hidden="true"></span>
+              <p class="state-text">Loading…</p>
+            </div>
+            <div class="state state-error" data-state="error" hidden>
+              <p class="state-text">Could not load top assists.</p>
+              <button class="btn btn-ghost" type="button" data-retry="assists">Try again</button>
+            </div>
+            <div class="state state-empty" data-state="empty" hidden>
+              <p class="state-text">No assist data for this competition.</p>
+            </div>
+            <ol class="leader-list" id="assists-list" data-content></ol>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TEAMS & PLAYERS ============ -->
+    <section class="section" id="teams" aria-labelledby="teams-title">
+      <div class="container">
+        <header class="section-head">
+          <h2 id="teams-title" class="section-title">Teams and players</h2>
+        </header>
+
+        <div class="state state-loading" data-state="loading">
+          <span class="spinner" aria-hidden="true"></span>
+          <p class="state-text">Loading teams…</p>
+        </div>
+        <div class="state state-error" data-state="error" hidden>
+          <p class="state-title">Teams unavailable</p>
+          <button class="btn btn-ghost" type="button" data-retry="teams">Try again</button>
+        </div>
+        <div class="state state-empty" data-state="empty" hidden>
+          <p class="state-title">No teams found</p>
+        </div>
+
+        <div class="team-grid" id="teams-list" data-content></div>
+      </div>
+    </section>
+
+    <!-- ============ COMPETITIONS ============ -->
+    <section class="section section-alt" id="competitions" aria-labelledby="competitions-title">
+      <div class="container">
+        <header class="section-head">
+          <h2 id="competitions-title" class="section-title">Competitions</h2>
+        </header>
+
+        <div class="state state-loading" data-state="loading">
+          <span class="spinner" aria-hidden="true"></span>
+          <p class="state-text">Loading competitions…</p>
+        </div>
+        <div class="state state-error" data-state="error" hidden>
+          <p class="state-title">Competitions unavailable</p>
+          <button class="btn btn-ghost" type="button" data-retry="competitions">Try again</button>
+        </div>
+        <div class="state state-empty" data-state="empty" hidden>
+          <p class="state-title">No competitions found</p>
+        </div>
+
+        <div class="competition-grid" id="competitions-list" data-content></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ DETAIL DIALOGS (team, player, match) ============ -->
+  <dialog class="dialog" id="detail-dialog" aria-labelledby="detail-title">
+    <div class="dialog-inner">
+      <header class="dialog-head">
+        <h2 id="detail-title" class="dialog-title"></h2>
+        <button class="icon-btn" type="button" data-close-dialog aria-label="Close">
+          <span class="icon icon-close" aria-hidden="true"></span>
+        </button>
+      </header>
+      <div class="dialog-body" id="detail-body" aria-live="polite">
+        <div class="state state-loading" data-state="loading" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <p class="state-text">Loading…</p>
+        </div>
+        <div class="state state-error" data-state="error" hidden>
+          <p class="state-title">Could not load details</p>
+          <button class="btn btn-ghost" type="button" data-retry="detail">Try again</button>
+        </div>
+        <div data-content></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Back to top">
+          <img class="brand-logo" src="assets/images/logo.svg" alt="" width="28" height="28">
+          <span class="brand-name">PitchSide</span>
+        </a>
+        <p class="footer-text">Football fixtures, scores, predictions, news and tables.</p>
+      </div>
+
+      <nav class="footer-nav" aria-label="Footer">
+        <ul>
+          <li><a href="#live">Live</a></li>
+          <li><a href="#fixtures">Fixtures</a></li>
+          <li><a href="#predictions">Predictions</a></li>
+          <li><a href="#news">News</a></li>
+          <li><a href="#standings">Tables</a></li>
+        </ul>
+      </nav>
+
+      <p class="footer-legal">
+        Data provided by your football API provider. Predictions are estimates, not guaranteed results.
+      </p>
+    </div>
+  </footer>
+
+  <!-- ============ TEMPLATES (cloned by JS, no data hard-coded) ============ -->
+
+  <!-- Live match card -->
+  <template id="tpl-live-card">
+    <article class="match-card is-live">
+      <header class="match-card-head">
+        <span class="match-competition" data-field="competition"></span>
+        <span class="match-status" data-field="status"></span>
+      </header>
+      <div class="match-teams">
+        <div class="team team-home">
+          <img class="team-logo" data-field="home-logo" alt="" width="36" height="36" loading="lazy">
+          <span class="team-name" data-field="home-name"></span>
+        </div>
+        <div class="match-score" data-field="score"></div>
+        <div class="team team-away">
+          <img class="team-logo" data-field="away-logo" alt="" width="36" height="36" loading="lazy">
+          <span class="team-name" data-field="away-name"></span>
+        </div>
+      </div>
+      <ul class="match-events" data-field="events" aria-label="Match events"></ul>
+      <button class="btn btn-ghost btn-small" type="button" data-action="open-match">Match details</button>
+    </article>
+  </template>
+
+  <!-- Fixture group (one per competition) -->
+  <template id="tpl-fixture-group">
+    <section class="fixture-group">
+      <header class="fixture-group-head">
+        <img class="competition-logo" data-field="competition-logo" alt="" width="24" height="24" loading="lazy">
+        <h3 class="fixture-group-title" data-field="competition-name"></h3>
+      </header>
+      <ul class="fixture-rows" data-field="rows"></ul>
+    </section>
+  </template>
+
+  <!-- Fixture row -->
+  <template id="tpl-fixture-row">
+    <li class="fixture-row">
+      <time class="fixture-time" data-field="time"></time>
+      <span class="team team-home">
+        <span class="team-name" data-field="home-name"></span>
+        <img class="team-logo" data-field="home-logo" alt="" width="24" height="24" loading="lazy">
+      </span>
+      <span class="fixture-vs" aria-label="versus">v</span>
+      <span class="team team-away">
+        <img class="team-logo" data-field="away-logo" alt="" width="24" height="24" loading="lazy">
+        <span class="team-name" data-field="away-name"></span>
+      </span>
+      <button class="btn btn-ghost btn-small" type="button" data-action="open-match">Details</button>
+    </li>
+  </template>
+
+  <!-- Prediction card -->
+  <template id="tpl-prediction-card">
+    <article class="prediction-card">
+      <header class="prediction-head">
+        <span class="match-competition" data-field="competition"></span>
+        <time class="prediction-kickoff" data-field="kickoff"></time>
+      </header>
+
+      <div class="match-teams">
+        <div class="team team-home">
+          <img class="team-logo" data-field="home-logo" alt="" width="40" height="40" loading="lazy">
+          <span class="team-name" data-field="home-name"></span>
+        </div>
+        <span class="fixture-vs" aria-label="versus">v</span>
+        <div class="team team-away">
+          <img class="team-logo" data-field="away-logo" alt="" width="40" height="40" loading="lazy">
+          <span class="team-name" data-field="away-name"></span>
+        </div>
+      </div>
+
+      <!-- Probability bar: Home / Draw / Away -->
+      <div class="probability" role="group" aria-label="Estimated outcome probability">
+        <div class="probability-bar">
+          <span class="bar bar-home" data-field="bar-home"></span>
+          <span class="bar bar-draw" data-field="bar-draw"></span>
+          <span class="bar bar-away" data-field="bar-away"></span>
+        </div>
+        <dl class="probability-legend">
+          <div><dt>Home win</dt><dd data-field="pct-home"></dd></div>
+          <div><dt>Draw</dt><dd data-field="pct-draw"></dd></div>
+          <div><dt>Away win</dt><dd data-field="pct-away"></dd></div>
+        </dl>
+      </div>
+
+      <p class="prediction-pick">
+        Estimated outcome: <strong data-field="pick"></strong>
+      </p>
+
+      <dl class="stat-list">
+        <div><dt>Home form</dt><dd data-field="form-home"></dd></div>
+        <div><dt>Away form</dt><dd data-field="form-away"></dd></div>
+        <div><dt>Head to head</dt><dd data-field="h2h"></dd></div>
+      </dl>
+
+      <p class="prediction-note">Estimate only. Not a guaranteed result.</p>
+    </article>
+  </template>
+
+  <!-- News card -->
+  <template id="tpl-news-card">
+    <article class="news-card">
+      <a class="news-media" data-field="link" tabindex="-1" aria-hidden="true">
+        <img data-field="image" alt="" loading="lazy" width="640" height="360">
+      </a>
+      <div class="news-body">
+        <p class="news-meta">
+          <span data-field="category"></span>
+          <time data-field="date"></time>
+        </p>
+        <h3 class="news-headline"><a data-field="headline-link"></a></h3>
+        <p class="news-summary" data-field="summary"></p>
+        <a class="news-read" data-field="read-link">Read story</a>
+      </div>
+    </article>
+  </template>
+
+  <!-- Standings row -->
+  <template id="tpl-standings-row">
+    <tr>
+      <th scope="row" class="col-pos" data-field="position"></th>
+      <td class="col-club">
+        <span class="club-cell">
+          <img class="team-logo" data-field="logo" alt="" width="24" height="24" loading="lazy">
+          <span data-field="name"></span>
+        </span>
+      </td>
+      <td data-field="played"></td>
+      <td data-field="won"></td>
+      <td data-field="drawn"></td>
+      <td data-field="lost"></td>
+      <td data-field="gf"></td>
+      <td data-field="ga"></td>
+      <td data-field="gd"></td>
+      <td class="col-pts" data-field="points"></td>
+      <td class="col-form"><span class="form-pills" data-field="form"></span></td>
+    </tr>
+  </template>
+
+  <!-- Leaderboard item (scorers / assists) -->
+  <template id="tpl-leader-item">
+    <li class="leader-item">
+      <img class="team-logo" data-field="team-logo" alt="" width="28" height="28" loading="lazy">
+      <div class="leader-info">
+        <button class="link-btn" type="button" data-action="open-player" data-field="player-name"></button>
+        <span class="leader-team" data-field="team-name"></span>
+      </div>
+      <strong class="leader-value" data-field="value"></strong>
+    </li>
+  </template>
+
+  <!-- Team card -->
+  <template id="tpl-team-card">
+    <article class="team-card">
+      <img class="team-crest" data-field="crest" alt="" width="64" height="64" loading="lazy">
+      <h3 class="team-card-name" data-field="name"></h3>
+      <p class="team-card-meta" data-field="meta"></p>
+      <button class="btn btn-ghost btn-small" type="button" data-action="open-team">View profile</button>
+    </article>
+  </template>
+
+  <!-- Competition card -->
+  <template id="tpl-competition-card">
+    <article class="competition-card">
+      <img class="competition-emblem" data-field="emblem" alt="" width="48" height="48" loading="lazy">
+      <div>
+        <h3 class="competition-name" data-field="name"></h3>
+        <p class="competition-meta" data-field="meta"></p>
+      </div>
+      <button class="btn btn-ghost btn-small" type="button" data-action="open-competition">View table</button>
+    </article>
+  </template>
+
+  <!-- Date chip -->
+  <template id="tpl-date-chip">
+    <button class="date-chip" type="button" role="tab" aria-selected="false">
+      <span class="date-chip-day" data-field="day"></span>
+      <span class="date-chip-date" data-field="date"></span>
+    </button>
+  </template>
+
+  <!-- Search result item -->
+  <template id="tpl-search-item">
+    <li class="search-item">
+      <img class="team-logo" data-field="image" alt="" width="28" height="28" loading="lazy">
+      <button class="link-btn" type="button" data-field="label"></button>
+      <span class="search-type" data-field="type"></span>
+    </li>
+  </template>
+
+  <!-- Toast (for non-blocking errors) -->
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="noscript">This site needs JavaScript to load live football data.</p>
+  </noscript>
+</body>
+</html>
