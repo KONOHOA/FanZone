@@ -5,11 +5,14 @@ const db = require("../database/database");
 
 const router = express.Router();
 
-router.post("/login", async (req, res) => {
-    try {
-        console.log("LOGIN REQUEST BODY:", req.body);
+// ======================================
+// REGISTER A NEW USER
+// ======================================
 
-        const { email, password } = req.body || {};
+router.post("/register", async (req, res) => {
+    try {
+        const { full_name, username, email, password } = req.body || {};
+
         if (!full_name || !username || !email || !password) {
             return res.status(400).json({
                 success: false,
@@ -41,9 +44,10 @@ router.post("/login", async (req, res) => {
 
         const passwordHash = await bcrypt.hash(password, 12);
 
-        const result = db.prepare(
-            "INSERT INTO users (full_name, username, email, password_hash) VALUES (?, ?, ?, ?)"
-        ).run(
+        const result = db.prepare(`
+            INSERT INTO users (full_name, username, email, password_hash)
+            VALUES (?, ?, ?, ?)
+        `).run(
             full_name.trim(),
             username.trim(),
             email.trim(),
@@ -73,6 +77,11 @@ router.post("/login", async (req, res) => {
     }
 });
 
+
+// ======================================
+// LOGIN AN EXISTING USER
+// ======================================
+
 router.post("/login", async (req, res) => {
     try {
         const { email, password } = req.body || {};
@@ -84,16 +93,19 @@ router.post("/login", async (req, res) => {
             });
         }
 
-        if (typeof email !== "string" || typeof password !== "string") {
+        if (
+            typeof email !== "string" ||
+            typeof password !== "string"
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid login details."
             });
         }
 
-        const user = db.prepare(
-            "SELECT * FROM users WHERE email = ?"
-        ).get(email.trim());
+        const user = db.prepare(`
+            SELECT * FROM users WHERE email = ?
+        `).get(email.trim());
 
         if (!user) {
             return res.status(401).json({

@@ -1,31 +1,38 @@
 require("dotenv").config();
+
 if (!process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET is missing. Check your .env file.");
 }
+
 const express = require("express");
+
 const authRoutes = require("./routes/auth");
+const userRoutes = require("./routes/user");
+
 require("./database/database");
+
 const app = express();
-app.use("/api/auth", authRoutes);
 const PORT = 3000;
 
-// Allow the server to receive JSON data
+// Parse incoming request bodies
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// API routes
 app.use("/api/auth", authRoutes);
-// Test endpoint
+app.use("/api/users", userRoutes);
+
+// Health check
 app.get("/api/health", (req, res) => {
-    res.json({
+    res.status(200).json({
         success: true,
         message: "FanZone backend is running!"
     });
 });
 
-// Start server
-app.listen(PORT, () => {
-    console.log(`FanZone server running at http://localhost:${PORT}`);
-});
+// API welcome route
 app.get("/api", (req, res) => {
-    res.json({
+    res.status(200).json({
         success: true,
         message: "Welcome to the FanZone API",
         modules: [
@@ -35,6 +42,20 @@ app.get("/api", (req, res) => {
         ]
     });
 });
-app.use(express.json());
 
-app.use("/api/auth", authRoutes);
+// Error handler
+app.use((error, req, res, next) => {
+    console.error("Server error:", error.message);
+
+    res.status(error.status || 500).json({
+        success: false,
+        message: error.status === 400
+            ? "Invalid JSON request body."
+            : "Internal server error."
+    });
+});
+
+// Start server
+app.listen(PORT, () => {
+    console.log(`FanZone server running at http://localhost:${PORT}`);
+});
