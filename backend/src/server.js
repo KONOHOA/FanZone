@@ -8,6 +8,8 @@ const express = require("express");
 
 const authRoutes = require("./routes/auth");
 const userRoutes = require("./routes/user");
+const pointsRoutes = require("./routes/points");
+const leaderboardRoutes = require("./routes/leaderboard");
 
 require("./database/database");
 
@@ -21,6 +23,8 @@ app.use(express.urlencoded({ extended: true }));
 // API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/points", pointsRoutes);
+app.use("/api/leaderboard", leaderboardRoutes);
 
 // Health check
 app.get("/api/health", (req, res) => {
@@ -38,7 +42,8 @@ app.get("/api", (req, res) => {
         modules: [
             "Football Centre",
             "Music Lounge",
-            "Drift Arena"
+            "Drift Arena",
+            "Points and Leaderboard"
         ]
     });
 });
