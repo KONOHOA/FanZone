@@ -1,8 +1,11 @@
 const express = require("express");
+const db = require("../database/database");
 const authMiddleware = require("../middleware/authMiddleware");
-const { getUserPoints } = require("../services/pointsService");
+const { createPointsService } = require("../services/pointsService");
 
 const router = express.Router();
+
+const { getUserPoints } = createPointsService(db);
 
 // GET LOGGED-IN USER'S POINTS
 router.get("/me", authMiddleware, (req, res) => {
